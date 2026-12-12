@@ -29,8 +29,7 @@ export function CodexAddAccountDialog(props: CodexAccountsViewProps) {
     assignCodexAccountsToTargetGroup,
     fetchAccounts,
     fetchCurrentAccount,
-    setAddMessage,
-    setAddStatus,
+    page,
     apiBaseUrlInput,
     apiKeyInput,
     apiKeyInputVisible,
@@ -392,16 +391,16 @@ export function CodexAddAccountDialog(props: CodexAccountsViewProps) {
                       <CodexAutoLoginPanel
                         disabled={importing || tempLoginRunning}
                         onStatusClear={() => {
-                          setAddStatus("idle");
-                          setAddMessage("");
+                          page.setAddStatus("idle");
+                          page.setAddMessage("");
                         }}
                         onError={(message) => {
-                          setAddStatus("error");
-                          setAddMessage(message);
+                          page.setAddStatus("error");
+                          page.setAddMessage(message);
                         }}
                         onSuccess={async (account) => {
-                          setAddStatus("success");
-                          setAddMessage(`已获取账号：${account.email}`);
+                          page.setAddStatus("success");
+                          page.setAddMessage(`已获取账号：${account.email}`);
                           await fetchAccounts();
                           await fetchCurrentAccount();
                           await assignCodexAccountsToTargetGroup([account]);

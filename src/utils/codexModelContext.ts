@@ -8,9 +8,9 @@ export function getCodexModelContextTemplate(modelId: string) {
   const template = modelTemplates.models.find((entry) => entry.slug === slug);
   if (!template) return undefined;
   const { context_window, max_context_window, auto_compact_token_limit } = template;
-  if (!Number.isSafeInteger(context_window) || context_window <= 0 ||
-      !Number.isSafeInteger(max_context_window) || max_context_window < context_window ||
-      !Number.isSafeInteger(auto_compact_token_limit) || auto_compact_token_limit <= 0 ||
+  if (typeof context_window !== 'number' || !Number.isSafeInteger(context_window) || context_window <= 0 ||
+      typeof max_context_window !== 'number' || !Number.isSafeInteger(max_context_window) || max_context_window < context_window ||
+      typeof auto_compact_token_limit !== 'number' || !Number.isSafeInteger(auto_compact_token_limit) || auto_compact_token_limit <= 0 ||
       auto_compact_token_limit >= context_window) {
     throw new Error(`Invalid context fields in codex_client_models.json: ${slug}`);
   }
