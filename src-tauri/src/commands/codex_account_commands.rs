@@ -2656,6 +2656,43 @@ pub fn codex_oauth_submit_callback_url(
     Ok(())
 }
 
+/// 一键自动登录：输入 `邮箱----密码----2fakey`，通过本机无痕 Chromium (CDP) 自动完成 OAuth 登录并添加到账号列表
+#[tauri::command]
+pub async fn codex_auto_login_start(
+    app_handle: AppHandle,
+    raw_credentials: String,
+    proxy_url: Option<String>,
+) -> Result<CodexAccount, String> {
+    let (completion, creds) =
+        crate::modules::codex_auto_login::run_auto_login(app_handle, raw_credentials, proxy_url)
+            .await?;
+    let account = save_codex_oauth_tokens(completion.tokens, None, completion.proxy_url).await?;
+    let note_update = codex_account::CodexAccountNoteUpdate {
+        note: None,
+        two_factor_secret: Some(creds.totp_secret),
+        account_password: Some(creds.password),
+        phone_number: None,
+        mail_url: None,
+    };
+    match codex_account::update_account_note(&account.id, note_update, None) {
+        Ok(updated) => Ok(updated),
+        Err(error) => {
+            logger::log_warn(&format!(
+                "自动登录账号保存密码/2FA备注失败（账号已入库）: account_id={}, error={}",
+                account.id, error
+            ));
+            Ok(account)
+        }
+    }
+}
+
+/// 取消正在进行的自动登录
+#[tauri::command]
+pub fn codex_auto_login_cancel() -> Result<(), String> {
+    crate::modules::codex_auto_login::cancel_auto_login();
+    Ok(())
+}
+
 /// 通过 Token 添加账号
 #[tauri::command]
 pub async fn add_codex_account_with_token(

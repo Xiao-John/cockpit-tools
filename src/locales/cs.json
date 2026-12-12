@@ -7175,6 +7175,9 @@
       "legacyReasonQuota": "Nízká kvóta",
       "legacyReasonManual": "Ruční reset",
       "legacyReasonCheck": "Kontrola na pozadí"
+    },
+    "autoLogin": {
+      "tab": "Email + 2FA"
     }
   },
   "githubCopilot": {

@@ -7175,6 +7175,9 @@
       "legacyReasonQuota": "Hạn mức thấp",
       "legacyReasonManual": "Đặt lại thủ công",
       "legacyReasonCheck": "Kiểm tra nền"
+    },
+    "autoLogin": {
+      "tab": "Email + 2FA"
     }
   },
   "githubCopilot": {

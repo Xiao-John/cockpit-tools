@@ -1,0 +1,46 @@
+name: "Build macOS App & DMG"
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build-macos-arm64:
+    runs-on: macos-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v5
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Set up Rust
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-apple-darwin
+
+      - name: Install frontend dependencies
+        run: npm ci
+
+      - name: Check locales & run frontend tests
+        run: |
+          node scripts/check_locales.cjs
+          npm test
+          npx tsc --noEmit
+
+      - name: Run codex_auto_login Rust tests
+        run: cargo test --manifest-path src-tauri/Cargo.toml --lib codex_auto_login
+
+      - name: Build macOS .app and .dmg
+        run: npm run tauri build -- --target aarch64-apple-darwin --bundles app,dmg --config src-tauri/tauri.ci.conf.json
+
+      - name: Upload macOS .dmg and .app
+        uses: actions/upload-artifact@v4
+        with:
+          name: cockpit-tools-macos-arm64
+          path: |
+            target/aarch64-apple-darwin/release/bundle/dmg/*.dmg
+            target/aarch64-apple-darwin/release/bundle/macos/*.app
+          if-no-files-found: error

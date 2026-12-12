@@ -17,6 +17,8 @@ import { CODEX_API_PROVIDER_CUSTOM_ID, CODEX_API_PROVIDER_PRESETS, COCKPIT_API_P
 import { canUseCodexOAuthAccountProxy } from "../utils/codexAccountProxy";
 import type { CodexAccountsViewProps } from "./CodexAccountsView";
 import { filterCodexSavedProviders } from "./codexAccountsControllerModel";
+import { CodexAutoLoginPanel } from "./CodexAutoLoginPanel";
+import { emitAccountsChanged } from "../utils/accountSyncEvents";
 
 /** 渲染 CodexAccountsOverviewPanel 的 expr:showAddModal && 业务面板。 */
 export function CodexAddAccountDialog(props: CodexAccountsViewProps) {
@@ -24,6 +26,11 @@ export function CodexAddAccountDialog(props: CodexAccountsViewProps) {
     addMessage,
     addStatus,
     addTab,
+    assignCodexAccountsToTargetGroup,
+    fetchAccounts,
+    fetchCurrentAccount,
+    setAddMessage,
+    setAddStatus,
     apiBaseUrlInput,
     apiKeyInput,
     apiKeyInputVisible,
@@ -266,6 +273,16 @@ export function CodexAddAccountDialog(props: CodexAccountsViewProps) {
                       </span>
                     </button>
                     <button
+                      className={`modal-tab ${addTab === "autoLogin" ? "active" : ""}`}
+                      onClick={() => openCodexAddModal("autoLogin")}
+                      disabled={importing || tempLoginRunning}
+                    >
+                      <ShieldCheck size={14} />
+                      <span className="modal-tab-label">
+                        {t("codex.autoLogin.tab", "账密2FA")}
+                      </span>
+                    </button>
+                    <button
                       className={`modal-tab ${addTab === "oauth" ? "active" : ""}`}
                       onClick={() => openCodexAddModal("oauth")}
                       disabled={importing || tempLoginRunning}
@@ -371,6 +388,27 @@ export function CodexAddAccountDialog(props: CodexAccountsViewProps) {
                       </div>
                     )}
                     {addTab !== "oauth" && <MfaQuickCodeSelect />}
+                    {addTab === "autoLogin" && (
+                      <CodexAutoLoginPanel
+                        disabled={importing || tempLoginRunning}
+                        onStatusClear={() => {
+                          setAddStatus("idle");
+                          setAddMessage("");
+                        }}
+                        onError={(message) => {
+                          setAddStatus("error");
+                          setAddMessage(message);
+                        }}
+                        onSuccess={async (account) => {
+                          setAddStatus("success");
+                          setAddMessage(`已获取账号：${account.email}`);
+                          await fetchAccounts();
+                          await fetchCurrentAccount();
+                          await assignCodexAccountsToTargetGroup([account]);
+                          await emitAccountsChanged({ platformId: "codex", reason: "import" });
+                        }}
+                      />
+                    )}
                     {addTab === "tempLogin" && (
                       <div className="add-section">
                         <p className="section-desc">

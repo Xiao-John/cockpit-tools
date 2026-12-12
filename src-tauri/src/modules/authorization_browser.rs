@@ -363,6 +363,40 @@ pub(crate) async fn authorization_open_link(
     open_link(&app_handle, browser_id, &link).await
 }
 
+/// Find the first installed Chromium-family browser executable for CDP automation.
+pub(crate) fn find_chromium_browser_executable() -> Option<(String, PathBuf)> {
+    const CHROMIUM_IDS: &[&str] = &["chrome", "edge", "brave", "chromium", "vivaldi"];
+    for id in CHROMIUM_IDS {
+        if let Some(found) = installed_application(id) {
+            #[cfg(target_os = "macos")]
+            {
+                use objc2_app_kit::NSWorkspace;
+                use objc2_foundation::{NSBundle, NSString};
+
+                let identifier = found.to_string_lossy().to_string();
+                let exec = objc2::rc::autoreleasepool(|_| {
+                    let app_url = NSWorkspace::sharedWorkspace()
+                        .URLForApplicationWithBundleIdentifier(&NSString::from_str(&identifier))?;
+                    let bundle = NSBundle::bundleWithURL(&app_url)?;
+                    bundle
+                        .executablePath()
+                        .map(|path| PathBuf::from(path.to_string()))
+                });
+                if let Some(exec_path) = exec.filter(|p| executable_file(p)) {
+                    return Some(((*id).to_string(), exec_path));
+                }
+            }
+            #[cfg(not(target_os = "macos"))]
+            {
+                if executable_file(&found) {
+                    return Some(((*id).to_string(), found));
+                }
+            }
+        }
+    }
+    None
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

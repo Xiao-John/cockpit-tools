@@ -7175,6 +7175,9 @@
       "legacyReasonQuota": "Niski limit",
       "legacyReasonManual": "Reset ręczny",
       "legacyReasonCheck": "Sprawdzenie w tle"
+    },
+    "autoLogin": {
+      "tab": "Email + 2FA"
     }
   },
   "githubCopilot": {

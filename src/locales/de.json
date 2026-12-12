@@ -7175,6 +7175,9 @@
       "legacyReasonQuota": "Wenig Kontingent",
       "legacyReasonManual": "Manueller Reset",
       "legacyReasonCheck": "Hintergrundprüfung"
+    },
+    "autoLogin": {
+      "tab": "Email + 2FA"
     }
   },
   "githubCopilot": {

@@ -7222,6 +7222,9 @@
       "legacyReasonQuota": "انخفاض الحصة",
       "legacyReasonManual": "إعادة يدوية",
       "legacyReasonCheck": "فحص في الخلفية"
+    },
+    "autoLogin": {
+      "tab": "Email + 2FA"
     }
   },
   "githubCopilot": {

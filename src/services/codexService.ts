@@ -681,6 +681,27 @@ export async function submitCodexOAuthCallbackUrl(
   });
 }
 
+export interface CodexAutoLoginProgressEvent {
+  stage: string;
+  message: string;
+}
+
+/** 一键自动登录：输入 `邮箱----密码----2fakey`，通过本机无痕浏览器自动完成 OAuth 并添加到账号列表 */
+export async function startCodexAutoLogin(
+  rawCredentials: string,
+  proxyUrl?: string,
+): Promise<CodexAccount> {
+  return await invoke('codex_auto_login_start', {
+    rawCredentials,
+    proxyUrl: proxyUrl ?? null,
+  });
+}
+
+/** 取消正在进行的自动登录 */
+export async function cancelCodexAutoLogin(): Promise<void> {
+  return await invoke('codex_auto_login_cancel');
+}
+
 /** 通过 Token 添加账号 */
 export async function addCodexAccountWithToken(
   idToken: string,

@@ -7420,6 +7420,9 @@
       "legacyReasonQuota": "Low quota",
       "legacyReasonManual": "Manual reset",
       "legacyReasonCheck": "Background check"
+    },
+    "autoLogin": {
+      "tab": "Credentials + 2FA"
     }
   },
   "codebuddy": {

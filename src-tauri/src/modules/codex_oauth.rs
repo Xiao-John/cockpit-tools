@@ -868,6 +868,34 @@ fn is_callback_navigation(url: &Url, callback_port: u16) -> bool {
         && url.path() == "/auth/callback"
 }
 
+pub(crate) fn has_callback_code(login_id: &str) -> bool {
+    OAUTH_STATE
+        .lock()
+        .ok()
+        .and_then(|guard| {
+            guard
+                .as_ref()
+                .filter(|state| state.login_id == login_id)
+                .map(|state| state.code.is_some())
+        })
+        .unwrap_or(false)
+}
+
+pub(crate) fn pending_browser_proxy(login_id: &str) -> Result<Option<String>, String> {
+    let proxy_required = OAUTH_STATE
+        .lock()
+        .map_err(|_| "获取 Codex OAuth 状态锁失败".to_string())?
+        .as_ref()
+        .filter(|state| state.login_id == login_id)
+        .map(|state| state.proxy_required)
+        .unwrap_or(false);
+    if !proxy_required {
+        return Ok(None);
+    }
+    let (_, browser_url, _) = active_proxy(login_id)?;
+    Ok(Some(browser_url))
+}
+
 pub fn open_incognito_oauth_window(app: &AppHandle, auth_url: &str) -> Result<(), String> {
     hydrate_oauth_state_if_missing();
     let parsed = Url::parse(auth_url.trim())

@@ -7175,6 +7175,9 @@
       "legacyReasonQuota": "Quota faible",
       "legacyReasonManual": "Réinitialisation manuelle",
       "legacyReasonCheck": "Vérification en arrière-plan"
+    },
+    "autoLogin": {
+      "tab": "Email + 2FA"
     }
   },
   "githubCopilot": {

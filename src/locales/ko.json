@@ -7175,6 +7175,9 @@
       "legacyReasonQuota": "잔여량 부족",
       "legacyReasonManual": "수동 초기화",
       "legacyReasonCheck": "백그라운드 확인"
+    },
+    "autoLogin": {
+      "tab": "계정+2FA"
     }
   },
   "githubCopilot": {

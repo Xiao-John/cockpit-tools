@@ -7175,6 +7175,9 @@
       "legacyReasonQuota": "低額度使用",
       "legacyReasonManual": "手動重設",
       "legacyReasonCheck": "背景檢查"
+    },
+    "autoLogin": {
+      "tab": "帳密2FA"
     }
   },
   "githubCopilot": {

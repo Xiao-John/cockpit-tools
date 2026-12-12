@@ -7420,6 +7420,9 @@
       "legacyReasonQuota": "低额度使用",
       "legacyReasonManual": "手动重置",
       "legacyReasonCheck": "后台检查"
+    },
+    "autoLogin": {
+      "tab": "账密2FA"
     }
   },
   "codebuddy": {

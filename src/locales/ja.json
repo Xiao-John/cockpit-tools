@@ -7175,6 +7175,9 @@
       "legacyReasonQuota": "残量低下",
       "legacyReasonManual": "手動リセット",
       "legacyReasonCheck": "バックグラウンド確認"
+    },
+    "autoLogin": {
+      "tab": "ID・PW・2FA"
     }
   },
   "githubCopilot": {

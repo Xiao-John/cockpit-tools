@@ -112,6 +112,7 @@ pub(crate) mod codex_continuity_worker;
 pub mod codex_api_identity;
 pub mod codex_managed_model_catalog_version;
 pub mod codex_oauth;
+pub mod codex_auto_login;
 pub mod authorization_browser;
 pub(crate) mod codex_provider_protocol;
 pub(crate) mod codex_provider_discovered_models;

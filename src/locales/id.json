@@ -7222,6 +7222,9 @@
       "legacyReasonQuota": "Kuota rendah",
       "legacyReasonManual": "Reset manual",
       "legacyReasonCheck": "Pemeriksaan latar"
+    },
+    "autoLogin": {
+      "tab": "Email + 2FA"
     }
   },
   "codebuddy": {

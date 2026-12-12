@@ -7175,6 +7175,9 @@
       "legacyReasonQuota": "Низкая квота",
       "legacyReasonManual": "Ручной сброс",
       "legacyReasonCheck": "Фоновая проверка"
+    },
+    "autoLogin": {
+      "tab": "Email + 2FA"
     }
   },
   "githubCopilot": {
