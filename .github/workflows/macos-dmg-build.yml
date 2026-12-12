@@ -6,6 +6,7 @@ on:
 jobs:
   build-macos-arm64:
     runs-on: macos-latest
+    timeout-minutes: 45
     steps:
       - name: Checkout repository
         uses: actions/checkout@v5
@@ -21,6 +22,11 @@ jobs:
         with:
           targets: aarch64-apple-darwin
 
+      - name: Rust cache
+        uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: "."
+
       - name: Install frontend dependencies
         run: npm ci
 
@@ -33,14 +39,18 @@ jobs:
       - name: Run codex_auto_login Rust tests
         run: cargo test --manifest-path src-tauri/Cargo.toml --lib codex_auto_login
 
-      - name: Build macOS .app and .dmg
-        run: npm run tauri build -- --target aarch64-apple-darwin --bundles app,dmg --config src-tauri/tauri.ci.conf.json
+      - name: Build macOS .app bundle
+        run: node scripts/tauri.cjs build --ci --target aarch64-apple-darwin --bundles app --config src-tauri/tauri.ci.conf.json
 
-      - name: Upload macOS .dmg and .app
+      - name: Package .app and .dmg
+        run: |
+          mkdir -p dist-artifacts
+          ditto -c -k --sequesterRsrc --keepParent "target/aarch64-apple-darwin/release/bundle/macos/Cockpit Tools.app" "dist-artifacts/Cockpit-Tools-macos-arm64.app.zip"
+          hdiutil create -volname "Cockpit Tools" -srcfolder "target/aarch64-apple-darwin/release/bundle/macos/Cockpit Tools.app" -ov -format UDZO "dist-artifacts/Cockpit-Tools-macos-arm64.dmg"
+
+      - name: Upload macOS .dmg and .app.zip
         uses: actions/upload-artifact@v4
         with:
           name: cockpit-tools-macos-arm64
-          path: |
-            target/aarch64-apple-darwin/release/bundle/dmg/*.dmg
-            target/aarch64-apple-darwin/release/bundle/macos/*.app
+          path: dist-artifacts/*
           if-no-files-found: error
